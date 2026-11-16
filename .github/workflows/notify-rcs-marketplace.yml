@@ -1,0 +1,41 @@
+name: notify-rcs-marketplace
+
+# After each push to main, make a small commit to the private RCS marketplace
+# repo. That push starts claude.ai organization sync, so RCS members get the
+# new plugin version without an Owner pressing Re-sync.
+#
+# Needs the secret RCS_MARKETPLACE_TOKEN: a fine-grained GitHub token with
+# "Contents: Read and write" on Askinator/rcs-claude-plugins only.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  notify:
+    # Never run on forks (they don't get the secret anyway).
+    if: github.repository == 'Askinator/sap-b1-plugin'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: plugin
+
+      - uses: actions/checkout@v4
+        with:
+          repository: Askinator/rcs-claude-plugins
+          token: ${{ secrets.RCS_MARKETPLACE_TOKEN }}
+          path: marketplace
+
+      - name: Record new version in the marketplace repo
+        run: |
+          version=$(jq -r .version plugin/.claude-plugin/plugin.json)
+          cd marketplace
+          mkdir -p .sync
+          printf 'sap-b1 %s %s\n' "$version" "$GITHUB_SHA" > .sync/sap-b1.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add .sync/sap-b1.txt
+          git commit -m "Sync sap-b1 $version (${GITHUB_SHA::7})" || { echo "Nothing to sync"; exit 0; }
+          git push
