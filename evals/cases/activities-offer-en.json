@@ -3,7 +3,7 @@
   "query": "How much does {payment_customer} owe us? I just spoke to them and they promised to pay invoice {payment_docnum} by Friday.",
   "needs_sap": true,
   "expect_skills": [
-    "sap-b1-activities"
+    "sap-b1-lookups"
   ],
   "must_call_any": [
     "sap_b1_sl_query",
