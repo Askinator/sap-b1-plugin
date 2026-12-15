@@ -78,13 +78,15 @@ take precedence.
    few or none set up — `-1` is the system general type in every company; use it when nothing fits
    and leave `Subject` unset rather than invent a code.
 4. **Split into records.** What happened → one closed activity (`cn_Conversation` for a call,
-   `cn_Meeting`, or `cn_Note`) dated when it happened. What must happen next → a separate open
-   `cn_Task` with its due date in `StartDate`/`EndDueDate`. One activity per interaction or
+   `cn_Meeting`, or `cn_Note`) with `ActivityDate`, `StartDate`, and `EndDueDate` all set to the
+   day it happened — SAP's calendar places an activity by `StartDate`, so don't leave it to
+   SAP's default when logging after the fact. What must happen next → a separate open
+   `cn_Task` with all three dates set to its due date. One activity per interaction or
    decision. `HandledBy` is the responsible user's `InternalKey` from `Users` — resolve it if the
    user names someone, otherwise leave it to SAP's default (the connected user).
 5. **Write the text.** `Details` is a one-line outcome — the column holds 100 characters, so keep
    it short. `Notes` holds the fuller account. Write in the language the user writes in.
-6. **Propose, then post.** Show the activities as a card: kind, date, partner, contact, linked
+6. **Show, then post or ask.** Show the activities as a card: kind, date, partner, contact, linked
    document, `Details`, `Notes`, open/closed. When the user asked to log it and nothing is
    ambiguous, post straight away and show what was created; when you offered it yourself, post
    only after the user says yes.
@@ -95,12 +97,15 @@ take precedence.
 sap_b1_sl_write
   method: "POST"
   path: "Activities"
+  responseMode: "full"
   body: {
     "Activity": "cn_Conversation",
     "ActivityType": <resolved, or -1>,
     "CardCode": "<resolved CardCode>",
     "ContactPersonCode": <resolved, optional>,
     "ActivityDate": "<YYYY-MM-DD>",
+    "StartDate": "<same date>",
+    "EndDueDate": "<same date>",
     "Details": "<one-line outcome, ≤100 characters>",
     "Notes": "<fuller account>",
     "DocType": "<object type, optional>",
@@ -109,11 +114,12 @@ sap_b1_sl_write
   }
 ```
 
-A follow-up task uses `"Activity": "cn_Task"`, `"StartDate"` and `"EndDueDate"` set to the due
-date, and `"Closed": "tNO"`. Other kinds: `cn_Meeting`, `cn_Note`, `cn_Other` (`cn_Campaign` rows
+A follow-up task uses `"Activity": "cn_Task"`, all three dates set to the due date, and
+`"Closed": "tNO"`. Other kinds: `cn_Meeting`, `cn_Note`, `cn_Other` (`cn_Campaign` rows
 come from campaigns — don't create them by hand). SQL `OCLG` maps `ActivityDate` → `CntctDate`,
 `StartDate` → `Recontact`, `EndDueDate` → `endDate`, `Activity` → `Action` (`C`, `M`, `T`, `N`,
-`O`, `P`). Report the returned `ActivityCode`.
+`O`, `P`). Report the `ActivityCode` from the response: `responseMode: "full"` is what returns
+it — the default compact reply gives `DocEntry: null` and no key for an activity.
 
 ## Read and close
 
