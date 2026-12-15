@@ -102,6 +102,7 @@ needs the write tools enabled server-side.
 | Purchase order → goods receipt → AP invoice | `sap-b1-purchasing` |
 | Post a manual journal entry to the G/L | `sap-b1-journal-entries` |
 | Open or manage a support/service ticket | `sap-b1-service-calls` |
+| Log a call, meeting, or follow-up against a customer or vendor | `sap-b1-activities` |
 | Create a new customer, vendor, or item | `sap-b1-master-data` |
 | Attach a file to an existing record, or see what's attached | `sap-b1-attachments` |
 | Send an internal SAP message to a user or department | `sap-b1-messages` |

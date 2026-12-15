@@ -81,7 +81,8 @@ all specifics are resolved live and the URL is never baked in.
   to read it first.
 - **Task skills** — `sap-b1-lookups` (read-only balances/aging/status), `sap-b1-invoices`,
   `sap-b1-credit-memos`, `sap-b1-payments`, `sap-b1-sales-process`, `sap-b1-purchasing`,
-  `sap-b1-journal-entries`, `sap-b1-service-calls`, `sap-b1-master-data`, `sap-b1-attachments`
+  `sap-b1-journal-entries`, `sap-b1-service-calls`, `sap-b1-activities` (calls, meetings, notes,
+  follow-ups), `sap-b1-master-data`, `sap-b1-attachments`
   (files on existing records), `sap-b1-messages` (internal SAP B1 messages/alerts),
   `sap-b1-live-artifacts` (live claude.ai dashboards and custom pages). Each is
   **self-contained**: it never relies on another skill being loaded or points into another skill's

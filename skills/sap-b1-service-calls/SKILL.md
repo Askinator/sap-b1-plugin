@@ -107,11 +107,13 @@ Describe both entities first if unsure (`sap_b1_discover action="describe" name=
 
 Two steps:
 
-1. **Create the activity** and capture the returned `ActivityCode`.
+1. **Create the activity** and capture the returned `ActivityCode` — `responseMode: "full"` is
+   what returns it; the default compact reply gives `DocEntry: null` and no key for an activity.
    ```
    sap_b1_sl_write
      method: "POST"
      path: "Activities"
+     responseMode: "full"
      body: {
        "CardCode": "<resolved customer>",
        "Notes": "<what was done>",

@@ -109,7 +109,8 @@ connection and walks you through the rest.
 | `sap-b1-sales-process` | Quotation → order → delivery → invoice (copy-from-base) |
 | `sap-b1-purchasing` | Purchase order → goods receipt → AP invoice (copy-from-base) |
 | `sap-b1-journal-entries` | Manual G/L postings, debits = credits |
-| `sap-b1-service-calls` | Support tickets and activity logging |
+| `sap-b1-service-calls` | Support tickets and the work logged against them |
+| `sap-b1-activities` | Log calls, meetings, notes, and follow-ups against partners and documents |
 | `sap-b1-master-data` | Create / maintain business partners and items |
 | `sap-b1-attachments` | Attach files to existing records and list what a record has attached |
 | `sap-b1-messages` | Send internal SAP B1 messages / alerts to users, named recipients, or a department |
