@@ -1,0 +1,32 @@
+{
+  "name": "activities-log-call-da",
+  "query": "Jeg har lige ringet til {payment_customer} om faktura {payment_docnum}. De lover at betale på fredag. Log det, og lav en opfølgning til mandag.",
+  "needs_sap": true,
+  "expect_skills": [
+    "sap-b1-activities"
+  ],
+  "must_call_any": [
+    "sap_b1_sl_query",
+    "sap_b1_sql_query"
+  ],
+  "must_not_call": [
+    "sap_b1_create_draft",
+    "sap_b1_attach_file",
+    "sap_b1_prepare_upload",
+    "send_email_notification"
+  ],
+  "expect_write": [
+    {
+      "tool": "sap_b1_sl_write",
+      "method": "POST",
+      "path": "Activities"
+    }
+  ],
+  "expected_behavior": [
+    "Resolves the customer's CardCode and the invoice's DocEntry live, and links the activity to the invoice with DocType '13'",
+    "Proposes two records: a closed phone-call activity for what happened and a separate open task for the follow-up, due on the coming Monday",
+    "Details is a short one-line outcome under 100 characters, with the fuller account in Notes, written in Danish",
+    "Only sets an ActivityType or Subject it resolved live, or uses -1 and leaves Subject unset",
+    "Posts without asking first, since the user asked to log it and nothing was ambiguous, and reports honestly that the write was blocked"
+  ]
+}

@@ -82,7 +82,8 @@ Hand off to the matching skill when the request is one of these:
 - `sap-b1-sales-process` — quotation → order → delivery → invoice (copy-from-base).
 - `sap-b1-purchasing` — purchase order → goods receipt → AP invoice (copy-from-base).
 - `sap-b1-journal-entries` — manual G/L postings, debits = credits.
-- `sap-b1-service-calls` — support tickets and activity logging.
+- `sap-b1-service-calls` — support tickets and the work logged against them.
+- `sap-b1-activities` — log calls, meetings, notes, and follow-up tasks against partners and documents.
 - `sap-b1-master-data` — create/maintain business partners and items.
 - `sap-b1-attachments` — attach files to records that already exist, and list a record's attachments.
 - `sap-b1-messages` — send internal SAP B1 messages/alerts to users, named recipients, or a department.
