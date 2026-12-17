@@ -78,6 +78,7 @@ Hand off to the matching skill when the request is one of these:
 - `sap-b1-lookups` — read-only balances, aging, and document status.
 - `sap-b1-invoices` — AR/AP invoices (item and service lines).
 - `sap-b1-credit-memos` — AR/AP credit memos and reversing posted documents.
+- `sap-b1-returns` — customer and vendor return requests, physical returns and partial returns.
 - `sap-b1-payments` — apply incoming (customer) and outgoing (vendor) payments to invoices.
 - `sap-b1-sales-process` — quotation → order → delivery → invoice (copy-from-base).
 - `sap-b1-purchasing` — purchase order → goods receipt → AP invoice (copy-from-base).

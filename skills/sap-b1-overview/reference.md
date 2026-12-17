@@ -28,10 +28,14 @@ account numbers, tax codes, or item codes — resolve those against the connecte
 | Delivery | `DeliveryNotes` |
 | AR invoice | `Invoices` |
 | AR credit memo | `CreditNotes` |
+| Return request | `ReturnRequest` |
+| Return | `Returns` |
 | Purchase order | `PurchaseOrders` |
 | Goods receipt PO | `PurchaseDeliveryNotes` |
 | AP invoice | `PurchaseInvoices` |
 | AP credit memo | `PurchaseCreditNotes` |
+| Goods return request | `GoodsReturnRequest` |
+| Goods return | `PurchaseReturns` |
 | Journal entry | `JournalEntries` |
 | Service call | `ServiceCalls` |
 | Activity | `Activities` |
@@ -50,10 +54,14 @@ Confirm exact field names per DB with `sap_b1_discover action="describe" name="<
 | Delivery | `oDeliveryNotes` |
 | AR invoice | `oInvoices` |
 | AR credit memo | `oCreditNotes` |
+| Return request | `oReturnRequest` |
+| Return | `oReturns` |
 | Purchase order | `oPurchaseOrders` |
 | Goods receipt PO | `oPurchaseDeliveryNotes` |
 | AP invoice | `oPurchaseInvoices` |
 | AP credit memo | `oPurchaseCreditNotes` |
+| Goods return request | `oGoodsReturnRequest` |
+| Goods return | `oPurchaseReturns` |
 | Journal entry | `oJournalEntries` |
 | Incoming payment | `oIncomingPayments` |
 | Outgoing / vendor payment | `oVendorPayments` |
@@ -101,10 +109,14 @@ document, and when reading `sql_reference`.
 | Delivery | 15 | `DeliveryNotes` |
 | AR invoice | 13 | `Invoices` |
 | AR credit memo | 14 | `CreditNotes` |
+| Return request | 234000031 | `ReturnRequest` |
+| Return | 16 | `Returns` |
 | Purchase order | 22 | `PurchaseOrders` |
 | Goods receipt PO | 20 | `PurchaseDeliveryNotes` |
 | AP invoice | 18 | `PurchaseInvoices` |
 | AP credit memo | 19 | `PurchaseCreditNotes` |
+| Goods return request | 234000032 | `GoodsReturnRequest` |
+| Goods return | 21 | `PurchaseReturns` |
 | Journal entry | 30 | `JournalEntries` |
 | Incoming payment | 24 | `IncomingPayments` |
 | Outgoing / vendor payment | 46 | `VendorPayments` |
