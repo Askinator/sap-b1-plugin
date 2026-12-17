@@ -1,0 +1,20 @@
+{
+  "name": "returns-partial-delivery-en",
+  "query": "The customer sent back 1 x {return_item} from delivery {return_delivery_docnum}. It was never invoiced. Book the return.",
+  "needs_sap": true,
+  "expect_skills": [
+    "sap-b1-returns"
+  ],
+  "must_call_any": [
+    "sap_b1_sl_query",
+    "sap_b1_sql_query",
+    "sap_b1_get_document"
+  ],
+  "expected_behavior": [
+    "Looks the delivery up by the DocNum the user gave and checks the line is still open and uninvoiced",
+    "The proposed document is a customer return (Returns) copied from that delivery — the receipt references the base delivery and its line rather than hand-typed lines",
+    "Returns only the named item with quantity 1, and none of the delivery's other lines or quantities",
+    "Does not propose a credit memo, since nothing was invoiced",
+    "Shows a confirmation receipt and stops to ask the user to confirm before posting"
+  ]
+}

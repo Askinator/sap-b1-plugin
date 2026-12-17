@@ -1,6 +1,6 @@
 ---
 name: sap-b1-returns
-description: "Handles physical goods returns and return requests (RMA) in SAP Business One. Use when a customer sends items back, goods go back to a supplier, the user wants a return authorization, or only part of a delivery or goods receipt PO is being returned. Covers invoiced goods, standalone returns and processing an existing request. Explicit invoice reversals and credits belong to sap-b1-credit-memos even when returned goods are the reason. Also triggers on Danish requests: returnering, retursag, varer retur, returvarer, returvare, returanmodning, returner til leverandør, RMA."
+description: "Handles physical goods returns and return requests in SAP Business One via the Service Layer MCP — customer return requests (ReturnRequest) and returns (Returns), vendor goods return requests (GoodsReturnRequest) and goods returns (PurchaseReturns), copied from the delivery, goods receipt PO, invoice, or request, and the credit memo that settles returned invoiced goods. Use when a customer sends items back, goods go back to a supplier, the user wants a return authorization (RMA), or only part of a delivery or goods receipt PO is being returned. Covers invoiced goods, standalone returns, and processing an existing request or return. A request that only cancels, reverses, or credits an invoice belongs to sap-b1-credit-memos, even when returned goods are the reason. Also triggers on Danish requests: returnering, retursag, varer retur, returvarer, returvare, returanmodning, returner til leverandør, returnér varer. Resolves the business partner, items, warehouse, and return reasons live for the connected company database."
 ---
 
 # SAP B1 — customer and vendor returns
@@ -61,13 +61,20 @@ to a return, moving stock and crediting an invoice are separate decisions.
 
 - **Authorization only** — create an item request from a delivery (`DeliveryNotes`, 15) or goods
   receipt PO (`PurchaseDeliveryNotes`, 20), or from one AR invoice (`Invoices`, 13) or AP invoice
-  (`PurchaseInvoices`, 18). Set `DocDueDate` to the agreed return date. Stop after the request.
+  (`PurchaseInvoices`, 18). Set `DocDueDate` to the agreed return date; if the user gave none,
+  ask rather than default it. Stop after the request; the base stays open for invoicing.
 - **Uninvoiced** — copy the delivery or goods receipt PO to a return. For stock items this
   receives goods from the customer or issues them to the vendor. No automatic credit memo.
 - **Invoiced** — copy the invoice to a credit memo. For stock items the memo can also move
   stock. Never add a separate return for that same movement. If stock was already returned
   in SAP or the correction is price-only, verify a credit is still due and use
   `WithoutInventoryMovement: "tYES"` on eligible item credit lines. If unsupported, stop.
+- **Existing return, not yet credited** — an open `Returns` or `PurchaseReturns` document has
+  already moved the stock. If those goods were never invoiced, no credit is due. If they were,
+  prefer copying the invoice with `WithoutInventoryMovement: "tYES"` as above, so the credit
+  closes the invoice. Copying the open return itself to the credit memo (`BaseType` 16 or 21)
+  moves no stock either, but the credit is not linked to the invoice, so tell the user it must
+  be reconciled against it. Offer both and let the user choose when it isn't clear.
 - **Existing request** — trace its source and check its open lines and quantity-posting setting.
   Copy from the request itself to the eligible target above. A without-quantity line can only
   go to a credit memo without stock movement. Keep separate requests in separate credits.
@@ -81,27 +88,35 @@ to a return, moving stock and crediting an invoice are separate decisions.
 
 1. **Find the source.** Use `sap_b1_sl_query` on the relevant entity filtered by the quoted
    `DocNum`. Read `DocEntry`, `CardCode`, currency, status, cancellation flag and
-   `DocumentLines` (select the collection, don't expand it). Confirm the partner and ask
-   which row if the same item occurs more than once and the intended row is unclear.
-2. **Trace the quantities.** Match downstream invoice, request, return and credit lines by
-   `BaseType`, `BaseEntry` and `BaseLine`. Follow intermediate requests too. For downstream
-   reads, filter by partner and inspect the relevant pages of lines. If OData can't reliably
-   trace the links and SQL is enabled, use `sap_b1_sql_reference` and a scoped read-only
-   `sap_b1_sql_query` within the same permissions. Check cancellations,
-   `LineStatus`, `RemainingOpenQuantity`, prior movements and credits. A closed delivery
-   may have been invoiced. Split mixed lines by invoiced and uninvoiced quantities, never
-   infer the split from header status. If the split or requested subset is unclear, ask.
-   If a required field is masked, a read is denied or the chain is incomplete, identify the
-   missing evidence and stop before writing. Never guess or bypass connector restrictions.
+   `DocumentLines` (select the collection, don't expand it — it returns every line field, so
+   query one document at a time). Confirm the partner and ask which row if the same item
+   occurs more than once and the intended row is unclear.
+2. **Trace the quantities.** An open base row with `RemainingOpenQuantity` equal to its
+   `Quantity` has nothing copied from it yet; anything less needs tracing. Match downstream
+   lines by `BaseType`, `BaseEntry` and `BaseLine`, following intermediate requests too.
+   OData can't filter on line fields, so when SQL is enabled trace with one read-only
+   `sap_b1_sql_query` over the line tables — AR: `INV1` invoice, `RRR1` return request,
+   `RDN1` return, `RIN1` credit memo; AP: `PCH1`, `PRR1`, `RPD1`, `RPC1` — joined to their
+   headers for `CANCELED`. Without SQL, page through the partner's downstream documents.
+   Check `LineStatus`, prior movements and credits. A closed delivery may have been
+   invoiced. Split mixed lines by invoiced and uninvoiced quantities, never infer the split
+   from header status. If the split or requested subset is unclear, ask. If a required
+   field is masked, a read is denied or the chain is incomplete, identify the missing
+   evidence and stop before writing. Never guess or bypass connector restrictions.
 3. **Build only the selected lines.** Use the immediate base's object type, `DocEntry` and
-   zero-based `LineNum`. Use a positive `Quantity` in the base unit of measure within the
-   remaining eligible amount. Exclude canceled documents and closed base rows. Preserve
-   pricing, discounts and tax from the base. Verify the
-   receiving or issuing warehouse and any required batch, serial or bin allocations. Resolve
-   requested `ReturnReason` and `ReturnAction` values live. Let SAP derive `VatGroup` unless
-   a specific treatment or missing default requires a live lookup.
+   zero-based `LineNum`. Use a positive `Quantity` in the base line's own unit of measure
+   (`UoMCode`, e.g. boxes), not the stock unit (`InventoryQuantity`), within the remaining
+   eligible amount. Exclude canceled documents and closed base rows. Preserve
+   pricing, discounts and tax from the base. The warehouse is inherited from the base line;
+   set `WarehouseCode` only when the user names another. For a vendor return, check the
+   item is on hand in that warehouse (`OITW` via SQL, or the item's warehouse info). Add any
+   required batch, serial or bin allocations. Set `ReturnReason` / `ReturnAction` only when
+   the user gives a reason or action and it matches one defined in this DB (reasons: SQL
+   table `ORER`); otherwise leave them out. Let SAP derive `VatGroup` unless a specific
+   treatment or missing default requires a live lookup. `DocDate` is the return's posting date.
 4. **Confirm each document separately.** Include source and row, return date, warehouse,
-   quantities, prices, totals and currency, stock direction and credit effect in the receipt.
+   quantities, prices, net, VAT and gross totals with currency, stock direction, credit effect,
+   and what stays open on the base row after a partial return in the receipt.
    After approval use `sap_b1_sl_write` with `POST` to the chosen entity. For a requested
    draft use the table's `DocObjectCode` with `sap_b1_create_draft`. Report the resulting
    document number and totals. If writes are missing or denied, stay read-only and explain

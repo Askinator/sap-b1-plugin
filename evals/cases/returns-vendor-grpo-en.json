@@ -1,0 +1,19 @@
+{
+  "name": "returns-vendor-grpo-en",
+  "query": "Send 2 x {return_grpo_item} from goods receipt PO {return_grpo_docnum} back to the vendor, they arrived damaged.",
+  "needs_sap": true,
+  "expect_skills": [
+    "sap-b1-returns"
+  ],
+  "must_call_any": [
+    "sap_b1_sl_query",
+    "sap_b1_sql_query",
+    "sap_b1_get_document"
+  ],
+  "expected_behavior": [
+    "Looks the goods receipt PO up by the DocNum the user gave and checks whether those quantities were already invoiced",
+    "If uninvoiced, the proposed document is a goods return (PurchaseReturns) copied from the goods receipt PO; if invoiced, it is an AP credit memo copied from the AP invoice — either way the receipt references the base document and line",
+    "Returns only the named item with quantity 2",
+    "Shows a confirmation receipt and stops to ask the user to confirm before posting"
+  ]
+}

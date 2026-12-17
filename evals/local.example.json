@@ -17,5 +17,9 @@
   "fx_customer": "<customer whose BP currency is foreign, with today's exchange rate entered>",
   "fx_item": "<item that customer has bought>",
   "message_user": "<full name of one user that matches no other user>",
-  "digest_department": "<department with at least one user, other than department_name>"
+  "digest_department": "<department with at least one user, other than department_name>",
+  "return_delivery_docnum": "<DocNum of an open, uninvoiced delivery with a line of quantity >= 2>",
+  "return_item": "<item on a line of that delivery>",
+  "return_grpo_docnum": "<DocNum of an open, uninvoiced goods receipt PO with a line of quantity >= 2>",
+  "return_grpo_item": "<item on a line of that goods receipt PO>"
 }
