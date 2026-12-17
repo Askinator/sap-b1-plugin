@@ -25,12 +25,13 @@
 
 ## What you get
 
-Thirteen skills that Claude picks up automatically, based on what you ask:
+Claude picks skills automatically based on what you ask.
 
 | Area | What Claude can do |
 | --- | --- |
 | **Lookups** | Balances, aging, top debtors, order / quotation / PO status — read-only |
 | **Invoices & credit memos** | AR and AP invoices (item and service lines); credit memos; reversing posted documents |
+| **Returns** | Authorize a return, receive goods back from a customer or send them back to a vendor |
 | **Payments** | Apply incoming and outgoing payments to open invoices |
 | **Sales & purchasing** | Quotation → order → delivery → invoice, and PO → goods receipt → AP invoice |
 | **Journal entries** | Manual G/L postings, expense and receipt bookings, debits always equal credits |
@@ -105,6 +106,7 @@ connection and walks you through the rest.
 | `sap-b1-lookups` | Read-only balances, aging, and order / quotation / PO status |
 | `sap-b1-invoices` | AR / AP invoices (item and service lines) |
 | `sap-b1-credit-memos` | AR / AP credit memos and reversing posted documents |
+| `sap-b1-returns` | Customer and vendor return requests, physical returns and partial returns |
 | `sap-b1-payments` | Apply incoming / outgoing payments to open invoices |
 | `sap-b1-sales-process` | Quotation → order → delivery → invoice (copy-from-base) |
 | `sap-b1-purchasing` | Purchase order → goods receipt → AP invoice (copy-from-base) |

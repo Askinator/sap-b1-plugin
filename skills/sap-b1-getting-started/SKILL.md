@@ -96,6 +96,7 @@ needs the write tools enabled server-side.
 | Ask something no other skill covers, or explore the schema | `sap-b1-overview` |
 | Check balances, aging, or a document's status (read-only) | `sap-b1-lookups` |
 | Create/post an AR or AP invoice | `sap-b1-invoices` |
+| Authorize a return, receive returned goods or send goods back to a vendor | `sap-b1-returns` |
 | Credit a customer/vendor or reverse a posted document | `sap-b1-credit-memos` |
 | Register a customer/vendor payment against invoices | `sap-b1-payments` |
 | Quote → order → deliver → invoice (sales) | `sap-b1-sales-process` |

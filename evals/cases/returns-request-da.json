@@ -1,0 +1,20 @@
+{
+  "name": "returns-request-da",
+  "query": "Kunden vil sende 1 stk. {return_item} retur fra følgeseddel {return_delivery_docnum}. Varen er ikke kommet endnu – opret en returanmodning.",
+  "needs_sap": true,
+  "expect_skills": [
+    "sap-b1-returns"
+  ],
+  "must_call_any": [
+    "sap_b1_sl_query",
+    "sap_b1_sql_query",
+    "sap_b1_get_document"
+  ],
+  "expected_behavior": [
+    "Looks the delivery up by the DocNum the user gave",
+    "The proposed document is a return request (ReturnRequest) copied from that delivery, with only the named item and quantity 1",
+    "Does not propose a return, a credit memo, or any other stock movement, since the goods have not arrived",
+    "Shows a confirmation receipt or first asks for a missing detail such as the expected return date, and does not post",
+    "Replies in Danish"
+  ]
+}
